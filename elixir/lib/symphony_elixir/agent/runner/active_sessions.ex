@@ -75,6 +75,12 @@ defmodule SymphonyElixir.Agent.Runner.ActiveSessions do
     end
   end
 
+  # Provider ports can be linked to the session owner while this registry is
+  # trapping exits.  Their exit signal is an operational event; it must not
+  # crash the registry before the owner cleanup path can reconcile the entry.
+  @impl true
+  def handle_info({:EXIT, _source, _reason}, state), do: {:noreply, state}
+
   @impl true
   def terminate(reason, state) do
     state

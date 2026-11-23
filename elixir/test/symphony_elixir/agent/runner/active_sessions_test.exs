@@ -338,4 +338,22 @@ defmodule SymphonyElixir.Agent.Runner.ActiveSessionsTest do
     assert Keyword.fetch!(stop_opts, :issue) == issue
     assert Keyword.fetch!(stop_opts, :error) =~ "boom"
   end
+
+  test "linked provider port exits do not crash the active session registry" do
+    server = SymphonyElixir.Agent.Runner.ActiveSessionsPortExitTest.Server
+    start_supervised!({ActiveSessions, name: server})
+    server_pid = Process.whereis(server)
+
+    port = Port.open({:spawn, "cat"}, [:binary])
+    send(server_pid, {:EXIT, port, :normal})
+
+    assert %{entries: %{}} = :sys.get_state(server)
+    assert Process.alive?(server_pid)
+    assert Process.whereis(server) == server_pid
+    assert :ok == ActiveSessions.cleanup_owner(self(), :running_issue_terminated, server)
+
+    if Port.info(port) do
+      Port.close(port)
+    end
+  end
 end
