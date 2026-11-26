@@ -6,6 +6,9 @@ defmodule SymphonyElixir.Tracker.Tapd.Client.Paths do
   @comments "/comments"
   @bugs "/bugs"
   @stories "/stories"
+  @attachments "/attachments"
+  @attachment_download "/attachments/down"
+  @image_download "/files/get_image"
   @quickstart_testauth "/quickstart/testauth"
   @story_link_relations "/stories/get_link_stories"
   @story_time_relations "/stories/get_time_relative_stories"
@@ -21,6 +24,15 @@ defmodule SymphonyElixir.Tracker.Tapd.Client.Paths do
 
   @spec stories() :: String.t()
   def stories, do: @stories
+
+  @spec attachments() :: String.t()
+  def attachments, do: @attachments
+
+  @spec attachment_download() :: String.t()
+  def attachment_download, do: @attachment_download
+
+  @spec image_download() :: String.t()
+  def image_download, do: @image_download
 
   @spec quickstart_testauth() :: String.t()
   def quickstart_testauth, do: @quickstart_testauth

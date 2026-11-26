@@ -107,6 +107,7 @@ defmodule SymphonyElixir.AgentProvider.Codex.AppServer do
       ) do
     on_message = Keyword.get(opts, :on_message, &default_on_message/1)
     model_reasoning_effort = SessionProtocol.reasoning_effort(issue)
+    image_paths = Keyword.get(opts, :local_image_paths, [])
 
     case SessionProtocol.start_turn(
            port,
@@ -116,7 +117,8 @@ defmodule SymphonyElixir.AgentProvider.Codex.AppServer do
            workspace,
            approval_policy,
            turn_sandbox_policy,
-           read_timeout_ms
+           read_timeout_ms,
+           image_paths
          ) do
       {:ok, turn_id} ->
         session_id = "#{thread_id}-#{turn_id}"

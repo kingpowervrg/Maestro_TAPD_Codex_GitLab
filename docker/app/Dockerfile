@@ -98,6 +98,7 @@ USER root
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
+    ffmpeg \
     gh \
     nodejs \
     npm \

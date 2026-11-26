@@ -6,6 +6,7 @@ defmodule SymphonyElixir.Agent.Runner.TurnLoop do
   alias SymphonyElixir.Agent.Runner.{EventFields, Prompts, RunContext, TurnEvents, WorkerUpdates}
   alias SymphonyElixir.AgentProvider
   alias SymphonyElixir.Issue
+  alias SymphonyElixir.Tracker.Tapd.Media
   alias SymphonyElixir.Observability.EventStore
   alias SymphonyElixir.Observability.Logger, as: ObsLogger
   alias SymphonyElixir.Observability.OperationName
@@ -37,7 +38,8 @@ defmodule SymphonyElixir.Agent.Runner.TurnLoop do
         turn_number,
         max_turns
       ) do
-    prompt = Prompts.build(app_session, issue, Keyword.put(opts, :run_id, run_id), turn_number, max_turns)
+    base_prompt = Prompts.build(app_session, issue, Keyword.put(opts, :run_id, run_id), turn_number, max_turns)
+    {prompt, local_image_paths} = attach_tapd_media(workspace, issue, base_prompt, worker_host, turn_number)
     turn_started_at_ms = RunContext.monotonic_ms()
 
     ObsLogger.emit(
@@ -54,7 +56,8 @@ defmodule SymphonyElixir.Agent.Runner.TurnLoop do
            app_session,
            prompt,
            issue,
-           on_message: WorkerUpdates.message_handler(update_recipient, issue)
+           on_message: WorkerUpdates.message_handler(update_recipient, issue),
+           local_image_paths: local_image_paths
          ) do
       {:ok, turn_session} ->
         case turn_blocker(issue, run_id) do
@@ -138,6 +141,12 @@ defmodule SymphonyElixir.Agent.Runner.TurnLoop do
         end
     end
   end
+
+  defp attach_tapd_media(workspace, issue, prompt, worker_host, 1) do
+    Media.prepare(workspace, issue, prompt, worker_host: worker_host)
+  end
+
+  defp attach_tapd_media(_workspace, _issue, prompt, _worker_host, _turn_number), do: {prompt, []}
 
   defp handle_turn_result(
          turn_session,

@@ -19,7 +19,7 @@ defmodule SymphonyElixir.AgentProvider.Codex.AppServer.SessionProtocol do
     end
   end
 
-  @spec start_turn(term(), String.t(), String.t(), map(), Path.t(), String.t() | map(), map(), pos_integer()) ::
+  @spec start_turn(term(), String.t(), String.t(), map(), Path.t(), String.t() | map(), map(), pos_integer(), [String.t()]) ::
           {:ok, String.t()} | {:error, term()}
   def start_turn(
         port,
@@ -29,20 +29,16 @@ defmodule SymphonyElixir.AgentProvider.Codex.AppServer.SessionProtocol do
         workspace,
         approval_policy,
         turn_sandbox_policy,
-        read_timeout_ms
+        read_timeout_ms,
+        image_paths \\ []
       )
-      when is_binary(thread_id) and is_binary(prompt) and is_map(turn_sandbox_policy) do
+      when is_binary(thread_id) and is_binary(prompt) and is_map(turn_sandbox_policy) and is_list(image_paths) do
     Protocol.send_message(port, %{
       "method" => "turn/start",
       "id" => @turn_start_id,
       "params" => %{
         "threadId" => thread_id,
-        "input" => [
-          %{
-            "type" => "text",
-            "text" => prompt
-          }
-        ],
+        "input" => input_items(prompt, image_paths),
         "cwd" => workspace,
         "title" => "#{issue.identifier}: #{issue.title}",
         "effort" => reasoning_effort(issue),
@@ -55,6 +51,18 @@ defmodule SymphonyElixir.AgentProvider.Codex.AppServer.SessionProtocol do
       {:ok, %{"turn" => %{"id" => turn_id}}} -> {:ok, turn_id}
       other -> other
     end
+  end
+
+  @spec input_items(String.t(), [String.t()]) :: [map()]
+  def input_items(prompt, image_paths) when is_binary(prompt) and is_list(image_paths) do
+    text = %{"type" => "text", "text" => prompt}
+
+    images =
+      Enum.map(image_paths, fn path ->
+        %{"type" => "localImage", "path" => path}
+      end)
+
+    [text | images]
   end
 
   @doc false

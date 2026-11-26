@@ -60,7 +60,7 @@ defmodule SymphonyElixir.Tracker.Tapd.Client.Request do
         })
       )
 
-      {:ok, CommentCodec.normalize_response_body(method, path, body)}
+      {:ok, maybe_normalize_response(method, path, body, opts)}
     else
       {:error, reason} ->
         normalized_error = Errors.normalize(operation, reason)
@@ -94,6 +94,14 @@ defmodule SymphonyElixir.Tracker.Tapd.Client.Request do
     })
   rescue
     error -> {:error, error}
+  end
+
+  defp maybe_normalize_response(method, path, body, opts) do
+    if Keyword.get(opts, :normalize_response, true) do
+      CommentCodec.normalize_response_body(method, path, body)
+    else
+      body
+    end
   end
 
   defp perform_request_with_retry(
