@@ -6,11 +6,11 @@ defmodule SymphonyElixir.Agent.Runner.TurnLoop do
   alias SymphonyElixir.Agent.Runner.{EventFields, Prompts, RunContext, TurnEvents, WorkerUpdates}
   alias SymphonyElixir.AgentProvider
   alias SymphonyElixir.Issue
-  alias SymphonyElixir.Tracker.Tapd.Media
   alias SymphonyElixir.Observability.EventStore
   alias SymphonyElixir.Observability.Logger, as: ObsLogger
   alias SymphonyElixir.Observability.OperationName
   alias SymphonyElixir.Observability.OperationStatus
+  alias SymphonyElixir.Tracker.Tapd.Media
 
   @type worker_host :: String.t() | nil
 
