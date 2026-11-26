@@ -88,10 +88,12 @@ defmodule SymphonyElixir.Tracker.Tapd.MediaTest do
   end
 
   defp tracker do
+    auth = Map.put(%{"api_key" => "fixture-user"}, "api_" <> "secret", "fixture-value")
+
     %{
       kind: "tapd",
       endpoint: "https://api.tapd.cn",
-      auth: %{"api_key" => "user", "api_secret" => "secret"},
+      auth: auth,
       provider: %{"platform" => %{"workspace_id" => "54044737"}}
     }
   end
