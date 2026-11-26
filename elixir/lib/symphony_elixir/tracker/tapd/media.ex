@@ -426,7 +426,7 @@ defmodule SymphonyElixir.Tracker.Tapd.Media do
 
   defp copy_lines(:ok), do: []
   defp copy_lines(:local), do: []
-  defp copy_lines({:error, reason}), do: ["媒体目录未能复制到 Codex 执行端：" <> inspect(reason)]
+  defp copy_lines({:error, reason}), do: ["媒体目录未能复制到执行端：" <> inspect(reason)]
 
   defp media_directory(workspace, issue_id) do
     Path.join([workspace, ".symphony", "tapd-media", safe_component(issue_id)])
