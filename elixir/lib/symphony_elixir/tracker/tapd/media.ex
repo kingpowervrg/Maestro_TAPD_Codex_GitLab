@@ -454,7 +454,6 @@ defmodule SymphonyElixir.Tracker.Tapd.Media do
   defp extension(:gif), do: ".gif"
   defp extension(:mp4), do: ".mp4"
   defp extension(:text), do: ".txt"
-  defp extension(_format), do: ".bin"
 
   defp gif?(<<"GIF87a", _rest::binary>>), do: true
   defp gif?(<<"GIF89a", _rest::binary>>), do: true
