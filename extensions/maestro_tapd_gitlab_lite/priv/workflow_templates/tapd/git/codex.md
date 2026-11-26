@@ -147,6 +147,11 @@ hooks:
         else
           GIT_LFS_SKIP_SMUDGE=1 "${SYMPHONY_WORKSPACE_AUTOMATION_DIR}/bin/repo" clone "$SOURCE_REPO_URL" repo --depth 1 --filter blob:none --sparse --reference-if-able "$git_object_cache"
         fi
+        required_pull_paths="${SOURCE_REPO_REQUIRED_PULL_PATHS:-}"
+        if [ -n "$(printf '%s' "$required_pull_paths" | tr -d '[:space:]')" ]; then
+          IFS=',' read -r -a required_paths <<<"$required_pull_paths"
+          git -C repo sparse-checkout set --no-cone -- "${required_paths[@]}"
+        fi
         git -C repo sparse-checkout reapply --sparse-index
         printf '%s\n' sparse > "$repo_materialization_file"
         ;;

@@ -28,6 +28,7 @@ SOURCE_REPO_PROJECT_SUBDIR=Game
 SOURCE_REPO_LOCAL_SEARCH_PATH=Game/Assets/_Script
 # Optional for xhigh; use comma-separated sparse-checkout patterns.
 SOURCE_REPO_PULL_PATHS=Game/.agents,Game/.codex,Game/.cursor,Game/Assets/_Script/*.cs,Game/Assets/_Script/**/*.cs,Game/Docs,Game/AGENTS.md,Game/openspec
+SOURCE_REPO_REQUIRED_PULL_PATHS=Game/.agents,Game/.codex,Game/.cursor,Game/Docs,Game/AGENTS.md,Game/openspec,Game/build_simple_ui
 ```
 
 `SOURCE_REPO_LOCAL_REFERENCE` must be a non-shallow, non-sparse, non-partial Git
@@ -90,7 +91,10 @@ The normalized reasoning effort controls materialization:
   If `SOURCE_REPO_PULL_PATHS` is set, Git sparse checkout expands only the
   listed directories and all of their descendants. If it is empty, the task
   receives the complete working tree. `low`, `medium`, and `high` retain the
-  blobless, depth-1 sparse checkout backed by the shared object cache.
+  blobless, depth-1 sparse checkout backed by the shared object cache. Those
+  modes always expand the paths in `SOURCE_REPO_REQUIRED_PULL_PATHS` so the
+  agent can read repository rules and skills before locating task-specific
+  source files.
 
 Before an `xhigh` Codex process starts, workspace bootstrap writes a generated
 workspace-root `AGENTS.md` that routes the agent to the configured project

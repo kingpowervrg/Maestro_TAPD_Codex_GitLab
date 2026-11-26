@@ -42,6 +42,8 @@ If delivery evidence is missing, the published SHA differs, or new feedback requ
    starts. Read and follow the generated workspace-root `AGENTS.md`, do not call
    `repo_sparse_add`, and use local search inside the configured project root.
    `low`, `medium`, and `high` use the blobless sparse checkout and sparse index.
+   Those modes already contain every path in `SOURCE_REPO_REQUIRED_PULL_PATHS`,
+   including repository rules and skills. Read those paths before planning.
    In that mode, call `repo_remote_search` with exact identifiers and the
    development ref. By default it searches the complete local reference without
    switching its worktree; GitLab blob search is used only when

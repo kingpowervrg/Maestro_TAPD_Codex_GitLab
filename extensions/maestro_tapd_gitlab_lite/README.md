@@ -20,12 +20,14 @@ selected paths recursively; patterns beginning with `!` exclude matching paths:
 
 ```bash
 SOURCE_REPO_PULL_PATHS=Game/.agents,Game/.codex,Game/.cursor,Game/Assets/_Script/*.cs,Game/Assets/_Script/**/*.cs,Game/Docs,Game/AGENTS.md,Game/openspec
+SOURCE_REPO_REQUIRED_PULL_PATHS=Game/.agents,Game/.codex,Game/.cursor,Game/Docs,Game/AGENTS.md,Game/openspec,Game/build_simple_ui
 ```
 
 When `SOURCE_REPO_PULL_PATHS` is set, the task workspace uses sparse checkout
 and only those paths are materialized. When it is empty, `xhigh` retains the
 complete checkout behavior. `low`, `medium`, and `high` always retain the blobless
-sparse-checkout path. Repository-owned agent rules and skills below
+sparse-checkout path and expand `SOURCE_REPO_REQUIRED_PULL_PATHS` before the
+agent starts. Repository-owned agent rules and skills below
 `SOURCE_REPO_PROJECT_SUBDIR` are exposed before Codex starts.
 
 The host loads the extension through `MaestroTapdGitlabLite.RegistrySource` and
